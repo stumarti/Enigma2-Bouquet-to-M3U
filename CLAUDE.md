@@ -20,6 +20,9 @@ python3 tools/boxview.py info                     # current channel / standby as
 ```
 
 - To look at a video, Read some of the JPEG frames in the `debug/record-*` folder: you can't view the MP4.
-- `make deploy BOX=192.168.11.244` installs the working copy on the box and restarts enigma2. That interrupts whatever is being watched, so ask first.
+- To get code onto the box (both restart enigma2 and interrupt whatever is being watched, so ask first):
+  - `make box-update BOX=192.168.11.244 BRANCH=<branch>`: the box pulls that branch's latest pushed code from GitHub. Push first. Leave out `BRANCH` to go back to the latest release.
+  - `make deploy BOX=192.168.11.244`: copies the local working copy (unpushed changes) over SSH.
+- After either, check the version in the plugin's title bar, or use `info`. A branch install shows as `<version>+git.<commit>`.
 - Opening the plugin: `key menu`, then navigate to Plugins → Bouquet to M3U, or use the blue Extensions button on most images. Take a screenshot after each step rather than pressing keys blind.
 - Never press `power` or change channels without asking: someone may be watching.

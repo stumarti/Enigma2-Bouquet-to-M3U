@@ -164,7 +164,21 @@ python3 tools/boxview.py serve                    # live view + remote at http:/
 - `serve` also exposes endpoints: `/screen.jpg`, `/osd.jpg`, `/video.jpg`, `/info`, and `POST /key/<name>`. It only listens on this PC unless you pass `--bind 0.0.0.0`.
 - If OpenWebif asks for a login, set `BOXVIEW_USER` and `BOXVIEW_PASSWORD`.
 
-To try your changes on the box, `make deploy BOX=192.168.11.244` builds the IPK, copies it over SSH, reinstalls it and restarts enigma2. It needs SSH access as root.
+### Getting your changes onto the box
+
+There are two ways:
+
+- **Push, then let the box pull from GitHub.** `make box-update BOX=192.168.11.244 BRANCH=my-branch` has the receiver download that branch's latest code from GitHub, copy it over the installed plugin and restart enigma2. The version shows as e.g. `1.3.0+git.abc1234`, so you can see which commit is running. Leave out `BRANCH` to go back to the latest release.
+- **Send your working copy directly.** `make deploy BOX=192.168.11.244` builds the IPK locally, copies it over SSH, reinstalls it and restarts enigma2. Use this for changes you haven't pushed.
+
+Both need root SSH access to the box. The update script also works on the box by itself, without a desktop clone:
+
+```sh
+wget -qO- https://raw.githubusercontent.com/stumarti/Enigma2-Bouquet-to-M3U/main/tools/box-update.sh | sh                    # latest release
+wget -qO- https://raw.githubusercontent.com/stumarti/Enigma2-Bouquet-to-M3U/main/tools/box-update.sh | sh -s -- --branch main # latest code on main
+```
+
+`--branch` needs the release package installed first, and `--no-restart` skips restarting enigma2.
 
 ## Continuous integration and releases
 
@@ -235,6 +249,7 @@ rm -rf /var/www/m3u
 ├── dist/                 locally built IPKs (not committed)
 ├── tests/                unit tests (`make test`)
 ├── tools/boxview.py      screenshots / remote control for development
+├── tools/box-update.sh   update the box from GitHub (release or branch)
 ├── Makefile              `make ipk` to build
 ├── CHANGELOG.md          release notes
 ├── README.md             this file

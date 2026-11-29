@@ -9,7 +9,7 @@ BOX ?= $(BOXVIEW_HOST)
 
 PLUGIN_DST := build/usr/lib/enigma2/python/Plugins/Extensions/BouquetToM3U
 
-.PHONY: all clean deploy ipk test version FORCE
+.PHONY: all box-update clean deploy ipk test version FORCE
 
 all: ipk
 
@@ -42,6 +42,13 @@ deploy: ipk
 	@test -n "$(BOX)" || { echo "set BOX=<receiver ip> (or BOXVIEW_HOST)"; exit 1; }
 	ssh root@$(BOX) 'cat > /tmp/$(notdir $(IPK))' < $(IPK)
 	ssh root@$(BOX) 'opkg install --force-reinstall /tmp/$(notdir $(IPK)) && rm -f /tmp/$(notdir $(IPK)) && init 4 && sleep 3 && init 3'
+
+# Have the receiver update itself from GitHub: the latest release, or with
+# BRANCH=<name> the latest pushed code on that branch. Nothing is copied
+# from this machine except the update script.
+box-update:
+	@test -n "$(BOX)" || { echo "set BOX=<receiver ip> (or BOXVIEW_HOST)"; exit 1; }
+	ssh root@$(BOX) 'sh -s -- $(if $(BRANCH),--branch $(BRANCH))' < tools/box-update.sh
 
 version:
 	@echo $(VERSION)
