@@ -143,6 +143,29 @@ make test
 
 They cover the M3U/XMLTV generator (with OpenWebif responses faked), the HTTP server (URL paths, the access allow-list) and the plugin's settings screen. enigma2's own modules don't exist off-box, so `tests/__init__.py` installs small stand-ins for the parts the plugin uses. CI runs the tests before every build.
 
+## Developing against a real receiver
+
+`tools/boxview.py` lets you (or Claude Code) see and drive the receiver from your desktop while you work on the plugin. It uses OpenWebif's screen grab and remote-control API and the box's stream port, so nothing extra is installed on the receiver. It needs only Python 3, plus ffmpeg if you want MP4 videos.
+
+```sh
+export BOXVIEW_HOST=192.168.11.244      # Windows PowerShell: $env:BOXVIEW_HOST="192.168.11.244"
+
+python3 tools/boxview.py shot                     # screenshot (video + menus) -> debug/
+python3 tools/boxview.py shot --mode osd          # menus only, no TV picture
+python3 tools/boxview.py key menu down ok --shot  # press remote keys, then screenshot
+python3 tools/boxview.py record -s 15 --fps 2     # screen grabs over time -> MP4 (and the frames)
+python3 tools/boxview.py clip -s 10               # 10 s of the live channel -> .ts
+python3 tools/boxview.py info                     # current channel, standby, image details
+python3 tools/boxview.py serve                    # live view + remote at http://127.0.0.1:8765/
+```
+
+- Every command prints the path of the file it saved, under `debug/` (git-ignored).
+- Keys: `power ok exit menu up down left right red green yellow blue info epg chup chdown volup voldown 0`–`9` and more (see `KEYS` in the script), or a raw key code. Add `--long` for a long press.
+- `serve` also exposes endpoints: `/screen.jpg`, `/osd.jpg`, `/video.jpg`, `/info`, and `POST /key/<name>`. It only listens on this PC unless you pass `--bind 0.0.0.0`.
+- If OpenWebif asks for a login, set `BOXVIEW_USER` and `BOXVIEW_PASSWORD`.
+
+To try your changes on the box, `make deploy BOX=192.168.11.244` builds the IPK, copies it over SSH, reinstalls it and restarts enigma2. It needs SSH access as root.
+
 ## Continuous integration and releases
 
 `.github/workflows/build.yml` builds the IPK on every push to `main`, every pull request and every `v*` (or `V*`) tag:
@@ -211,6 +234,7 @@ rm -rf /var/www/m3u
 ├── contrib/openembedded/ BitBake recipe for feeds / images
 ├── dist/                 locally built IPKs (not committed)
 ├── tests/                unit tests (`make test`)
+├── tools/boxview.py      screenshots / remote control for development
 ├── Makefile              `make ipk` to build
 ├── CHANGELOG.md          release notes
 ├── README.md             this file

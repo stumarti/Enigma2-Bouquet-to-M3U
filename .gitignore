@@ -1,4 +1,5 @@
 build/
+debug/
 dist/
 __pycache__/
 *.pyc

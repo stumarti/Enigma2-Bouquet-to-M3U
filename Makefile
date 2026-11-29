@@ -4,9 +4,12 @@ PKG     := enigma2-plugin-extensions-bouquettom3u
 VERSION ?= $(shell awk '/^Version:/ {print $$2}' CONTROL/control)
 IPK     := dist/$(PKG)_$(VERSION)_all.ipk
 
+# Receiver for `make deploy` (same variable the boxview tool uses).
+BOX ?= $(BOXVIEW_HOST)
+
 PLUGIN_DST := build/usr/lib/enigma2/python/Plugins/Extensions/BouquetToM3U
 
-.PHONY: all clean ipk test version FORCE
+.PHONY: all clean deploy ipk test version FORCE
 
 all: ipk
 
@@ -32,6 +35,13 @@ $(IPK): src/BouquetToM3U/*.py src/BouquetToM3U/plugin.png CONTROL/control CONTRO
 
 test:
 	python3 -m unittest discover -b -v -s tests -t .
+
+# Build and install this working copy on a receiver over SSH, then restart
+# enigma2. Uses `ssh ... cat` rather than scp, which some boxes lack.
+deploy: ipk
+	@test -n "$(BOX)" || { echo "set BOX=<receiver ip> (or BOXVIEW_HOST)"; exit 1; }
+	ssh root@$(BOX) 'cat > /tmp/$(notdir $(IPK))' < $(IPK)
+	ssh root@$(BOX) 'opkg install --force-reinstall /tmp/$(notdir $(IPK)) && rm -f /tmp/$(notdir $(IPK)) && init 4 && sleep 3 && init 3'
 
 version:
 	@echo $(VERSION)
